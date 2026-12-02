@@ -1,0 +1,35 @@
+name: RaizyTurk ELF Build
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y clang-18 lld-18 llvm-18 unzip wget make python3
+
+      - name: Install PS5 SDK
+        run: |
+          wget -O /tmp/sdk.zip https://github.com/ps5-payload-dev/sdk/releases/latest/download/ps5-payload-sdk.zip
+          sudo unzip -q /tmp/sdk.zip -d /opt
+
+      - name: Extract source
+        run: unzip -o RaizyTurk_Vice_TR_Kaynak.zip
+
+      - name: Build ELF
+        run: |
+          cd RaizyTurk-Vice
+          make PS5_PAYLOAD_SDK=/opt/ps5-payload-sdk -j4
+
+      - name: Upload ELF
+        uses: actions/upload-artifact@v4
+        with:
+          name: RaizyTurk-ELF
+          path: RaizyTurk-Vice/RaizyTurk.elf
